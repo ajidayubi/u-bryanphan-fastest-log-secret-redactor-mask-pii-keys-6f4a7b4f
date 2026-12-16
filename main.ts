@@ -50,6 +50,8 @@ CLS[43] = 1; // '+' local only
 function redactEmails(s) {
   let at = s.indexOf("@");
   if (at === -1) return s;
+  const n = s.length;
+  const cls = CLS;
   const parts = [];
   let scan = 0; // where the regex search resumes (end of last match)
   let last = 0; // start of the not-yet-copied span
@@ -57,13 +59,12 @@ function redactEmails(s) {
     // Local part: maximal run of local characters ending at the '@',
     // not reaching back past `scan`.
     let a = at;
-    while (a > scan && (CLS[s.charCodeAt(a - 1)] & 1) !== 0) a--;
+    while (a > scan && (cls[s.charCodeAt(a - 1)] & 1) !== 0) a--;
     let end = -1;
     if (a < at) {
       // Domain run: maximal run of domain characters after the '@'.
       let d = at + 1;
-      const n = s.length;
-      while (d < n && (CLS[s.charCodeAt(d)] & 2) !== 0) d++;
+      while (d < n && (cls[s.charCodeAt(d)] & 2) !== 0) d++;
       // Rightmost dot with a non-empty domain part before it (p > at + 1)
       // and at least two letters after it; the match ends after those
       // letters. Scanning dots right to left, the first viable one is
@@ -71,7 +72,7 @@ function redactEmails(s) {
       for (let p = d - 1; p > at + 1; p--) {
         if (s.charCodeAt(p) === 46) {
           let t = p + 1;
-          while (t < d && (CLS[s.charCodeAt(t)] & 4) !== 0) t++;
+          while (t < d && (cls[s.charCodeAt(t)] & 4) !== 0) t++;
           if (t - p >= 3) {
             end = t;
             break;
